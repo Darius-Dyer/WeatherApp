@@ -1,6 +1,7 @@
+import React from 'react';
 import { View, ScrollView, Text, Image, StyleSheet } from 'react-native';
 import type { WeatherData } from 'types';
-
+import Animated, { BounceIn, FadeInUp, FadeOutDown, FlipInEasyX } from 'react-native-reanimated';
 const ForecastDisplay = ({
   isMetric,
   weatherData,
@@ -8,8 +9,12 @@ const ForecastDisplay = ({
   isMetric: boolean;
   weatherData: WeatherData;
 }) => {
+  console.log(
+    weatherData?.location?.name + '-' + weatherData?.forecast?.forecastday[0].astro.sunrise
+  );
+
   return (
-    <View>
+    <Animated.View entering={FlipInEasyX.duration(500)} exiting={FadeOutDown}>
       <Text style={{ textAlign: 'center', marginTop: 10, fontSize: 25, fontWeight: 'bold' }}>
         Forecast For 3 Days.
       </Text>
@@ -59,7 +64,7 @@ const ForecastDisplay = ({
           })}
         </View>
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 };
 const styles = StyleSheet.create({
@@ -72,4 +77,4 @@ const styles = StyleSheet.create({
     color: '#1e1e1e',
   },
 });
-export default ForecastDisplay;
+export default React.memo(ForecastDisplay);

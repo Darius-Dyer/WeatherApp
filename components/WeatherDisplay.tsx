@@ -1,5 +1,7 @@
 import { Text, View, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { WeatherData } from '../types';
+import Animated, { Easing, FadeInUp, FadeOut, FadeOutDown } from 'react-native-reanimated';
 
 const WeatherDisplay = ({
   weatherData,
@@ -10,8 +12,35 @@ const WeatherDisplay = ({
   isMetric: boolean;
   toggleUnits: () => void;
 }) => {
+  // const [isUpdating, setIsUpdating] = useState(false);
+  // const [weatherData?, setInternalWeatherData] = useState(weatherData);
+
+  // useEffect(() => {
+  //   if (!weatherData) return;
+
+  //   // Prevent double animations if data is identical
+  //   if (weatherData.location.name === weatherData?.location.name) {
+  //   }
+
+  //   setIsUpdating(true);
+
+  //   const timeOut = setTimeout(() => {
+  //     setInternalWeatherData(weatherData);
+  //     setIsUpdating(false);
+  //   }, 700);
+
+  //   return () => clearTimeout(timeOut);
+  // }, [weatherData?.location?.name]);
+
+  console.log('WeatherDisplay props changed');
+  console.log(weatherData?.location?.name + '-' + weatherData?.location?.country);
+
   return (
-    <View style={{ borderColor: 'black', borderWidth: 4, borderRadius: 10, padding: 7 }}>
+    <Animated.View
+      entering={FadeInUp.duration(2500).easing(Easing.out(Easing.exp))}
+      //exiting={FadeOutDown.duration(700)}
+      key={weatherData?.location?.name}
+      style={{ borderColor: 'black', borderWidth: 4, borderRadius: 10, padding: 7 }}>
       <View
         style={{
           flexDirection: 'row',
@@ -38,7 +67,7 @@ const WeatherDisplay = ({
             alignSelf: 'flex-start',
             marginLeft: 20,
           }}
-          source={{ uri: `https:${weatherData.current.condition.icon}` }}
+          source={{ uri: `https:${weatherData?.current.condition.icon}` }}
         />
         <Text
           style={{
@@ -50,7 +79,7 @@ const WeatherDisplay = ({
           }}>
           Current Condition{'\n'}
           <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1e1e1e', marginTop: 5 }}>
-            {weatherData.current.condition.text}
+            {weatherData?.current.condition.text}
           </Text>
         </Text>
       </View>
@@ -71,7 +100,7 @@ const WeatherDisplay = ({
         <View style={{}}>
           <Text style={styles.text}>
             Temperature:
-            {isMetric ? ` ${weatherData.current.temp_c}°C` : ` ${weatherData.current.temp_f}°F`}
+            {isMetric ? ` ${weatherData?.current.temp_c}°C` : ` ${weatherData?.current.temp_f}°F`}
           </Text>
           <Text style={styles.text}>Humidity: {weatherData?.current?.humidity}</Text>
         </View>
@@ -80,14 +109,14 @@ const WeatherDisplay = ({
           <Text style={styles.text}>
             Wind Speed:
             {isMetric
-              ? ` ${weatherData.current.wind_kph}kph`
-              : ` ${weatherData.current.wind_mph}mph`}
+              ? ` ${weatherData?.current.wind_kph}kph`
+              : ` ${weatherData?.current.wind_mph}mph`}
           </Text>
           <Text style={styles.text}>
             Feels Like:
             {isMetric
-              ? ` ${weatherData.current.feelslike_c}°C`
-              : ` ${weatherData.current.feelslike_f}°F`}
+              ? ` ${weatherData?.current.feelslike_c}°C`
+              : ` ${weatherData?.current.feelslike_f}°F`}
           </Text>
         </View>
       </View>
@@ -96,14 +125,14 @@ const WeatherDisplay = ({
         <Text className="m-1.5 self-center p-1.5 text-center text-base font-bold text-[#1e1e1e]">
           Current Date:{'\n'}
           {weatherData?.location?.localtime
-            ? new Date(weatherData.location.localtime).toLocaleDateString()
+            ? new Date(weatherData?.location.localtime).toLocaleDateString()
             : '-'}
         </Text>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text className="m-1.5 self-center p-1.5 text-center text-base font-bold text-[#1e1e1e]">
             Current Local Time: {'\n'}
-            {weatherData.location.localtime
-              ? new Date(weatherData.location.localtime).toLocaleTimeString([], {
+            {weatherData?.location.localtime
+              ? new Date(weatherData?.location.localtime).toLocaleTimeString([], {
                   hour: 'numeric',
                   minute: '2-digit',
                 })
@@ -115,7 +144,7 @@ const WeatherDisplay = ({
           </Text>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

@@ -2,8 +2,8 @@
   "name": "WeatherApp",
   "version": "1.0.0",
   "scripts": {
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "start": "expo start",
     "prebuild": "expo prebuild",
     "lint": "eslint \"**/*.{js,jsx,ts,tsx}\" && prettier -c \"**/*.{js,jsx,ts,tsx,json}\"",
@@ -21,6 +21,7 @@
     "debounce": "^2.2.0",
     "dotenv": "^17.2.3",
     "expo": "^54.0.0",
+    "expo-dev-client": "~6.0.18",
     "expo-linear-gradient": "~15.0.7",
     "expo-status-bar": "~3.0.8",
     "nativewind": "4.1.21",

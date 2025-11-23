@@ -10,8 +10,9 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
+import { FadeInDown } from 'react-native-reanimated';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
 import type { WeatherData, SearchResult, SavedLocation } from 'types';
@@ -22,79 +23,81 @@ import WeatherDisplay from 'components/WeatherDisplay';
 let controller: AbortController;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const MOCK_DATA: WeatherData = {
-  location: {
-    name: 'Tokyo',
-    region: 'Tokyo',
-    country: 'Japan',
-    tx_id: 'mock123',
-    localtime_epoch: 1760798618,
-    localtime: '2025-10-19 04:34',
-    tz_id: 'Asia/Tokyo',
-  },
-  current: {
-    temp_c: 24.4,
-    temp_f: 75.9,
-    wind_mph: 4.3,
-    wind_kph: 6.8,
-    humidity: 78,
-    feelslike_c: 25.7,
-    feelslike_f: 78.3,
-    uv: 0,
-    is_day: 0,
-    condition: {
-      text: 'Partly cloudy',
-      icon: '//cdn.weatherapi.com/weather/64x64/night/116.png',
-      code: 1003,
-    },
-  },
-  forecast: {
-    forecastday: [
-      {
-        date: '2025-10-18',
-        day: {
-          maxtemp_c: 26,
-          maxtemp_f: 79,
-          mintemp_c: 17,
-          mintemp_f: 63,
-          condition: { text: 'Clear', icon: '', code: 1000 },
-        },
-        astro: {
-          sunrise: '05:56 AM',
-          sunset: '05:04 PM',
-        },
-      },
-      {
-        date: '2025-10-19',
-        day: {
-          maxtemp_c: 27,
-          maxtemp_f: 81,
-          mintemp_c: 18,
-          mintemp_f: 64,
-          condition: { text: 'Sunny', icon: '', code: 1000 },
-        },
-        astro: {
-          sunrise: '05:57 AM',
-          sunset: '05:03 PM',
-        },
-      },
-      {
-        date: '2025-10-20',
-        day: {
-          maxtemp_c: 25,
-          maxtemp_f: 77,
-          mintemp_c: 17,
-          mintemp_f: 63,
-          condition: { text: 'Cloudy', icon: '', code: 1006 },
-        },
-        astro: {
-          sunrise: '05:58 AM',
-          sunset: '05:02 PM',
-        },
-      },
-    ],
-  },
-};
+// const MOCK_DATA: WeatherData = {
+//   location: {
+//     name: 'Tokyo',
+//     region: 'Tokyo',
+//     country: 'Japan',
+//     tx_id: 'mock123',
+//     localtime_epoch: 1760798618,
+//     localtime: '2025-10-19 04:34',
+//     tz_id: 'Asia/Tokyo',
+//   },
+//   current: {
+//     temp_c: 24.4,
+//     temp_f: 75.9,
+//     wind_mph: 4.3,
+//     wind_kph: 6.8,
+//     humidity: 78,
+//     feelslike_c: 25.7,
+//     feelslike_f: 78.3,
+//     uv: 0,
+//     is_day: 0,
+//     condition: {
+//       text: 'Partly cloudy',
+//       icon: '//cdn.weatherapi.com/weather/64x64/night/116.png',
+//       code: 1003,
+//     },
+//     last_updated_epoch: 0,
+//     last_updated: '',
+//   },
+//   forecast: {
+//     forecastday: [
+//       {
+//         date: '2025-10-18',
+//         day: {
+//           maxtemp_c: 26,
+//           maxtemp_f: 79,
+//           mintemp_c: 17,
+//           mintemp_f: 63,
+//           condition: { text: 'Clear', icon: '', code: 1000 },
+//         },
+//         astro: {
+//           sunrise: '05:56 AM',
+//           sunset: '05:04 PM',
+//         },
+//       },
+//       {
+//         date: '2025-10-19',
+//         day: {
+//           maxtemp_c: 27,
+//           maxtemp_f: 81,
+//           mintemp_c: 18,
+//           mintemp_f: 64,
+//           condition: { text: 'Sunny', icon: '', code: 1000 },
+//         },
+//         astro: {
+//           sunrise: '05:57 AM',
+//           sunset: '05:03 PM',
+//         },
+//       },
+//       {
+//         date: '2025-10-20',
+//         day: {
+//           maxtemp_c: 25,
+//           maxtemp_f: 77,
+//           mintemp_c: 17,
+//           mintemp_f: 63,
+//           condition: { text: 'Cloudy', icon: '', code: 1006 },
+//         },
+//         astro: {
+//           sunrise: '05:58 AM',
+//           sunset: '05:02 PM',
+//         },
+//       },
+//     ],
+//   },
+// };
 
 export default function MainSearch() {
   //Constants and State Variables
@@ -282,6 +285,11 @@ export default function MainSearch() {
       };
     }, [])
   );
+
+  const stableWeatherData = useMemo(() => {
+    if (!weatherData) return null;
+    return weatherData;
+  }, [weatherData?.current?.last_updated_epoch]);
 
   return (
     //User Should be able to search for a location and save it to a list of locations.

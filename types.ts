@@ -23,6 +23,8 @@ interface Current {
   uv: number;
   is_day: number;
   condition: Condition;
+  last_updated_epoch: number;
+  last_updated: string;
 }
 interface Forecast {
   forecastday: forecastday[];
